@@ -88,6 +88,12 @@
 				text-transform: capitalize;
 				margin-left: 0.5rem;
 			}
+
+			// Overrides the merchant's colors too, so a failed payment never looks successful.
+			.status-badge--failed {
+				background: #b32d2e;
+				color: #ffffff;
+			}
 		}
 	}
 
@@ -289,6 +295,63 @@
 		}
 	}
 
+	// Shown above every layout when the payment failed.
+	.wccty-payment-failed {
+		margin: 0 0 1.5rem;
+		padding: 1rem 1.25rem;
+		background: #fcf0f1;
+		border-left: 4px solid #d63638;
+		border-radius: 4px;
+		color: #1e1e1e;
+
+		p {
+			margin: 0;
+		}
+
+		p + p {
+			margin-top: 1rem;
+		}
+	}
+
+	// Gateway payment instructions (`woocommerce_thankyou_{gateway}` output): bank
+	// details, a payment reference, an inline QR code. Boxed like the payment
+	// method so "how to pay" reads as one unit; the WooCommerce Core layout
+	// resets it below so the theme's own styling wins there.
+	.wccty-payment-instructions {
+		margin: 1.5rem 0;
+		padding: 1rem 1.25rem;
+		background: var(--wccty-payment-bg, #e3f2fd);
+		border-left: 4px solid var(--wccty-payment-border-color, #2196f3);
+		border-radius: 4px;
+		color: var(--wccty-payment-text-color, inherit);
+
+		> :first-child {
+			margin-top: 0;
+		}
+
+		> :last-child {
+			margin-bottom: 0;
+		}
+
+		img {
+			max-width: 100%;
+			height: auto;
+		}
+
+		&__placeholder {
+			margin: 0;
+			opacity: 0.75;
+			font-style: italic;
+		}
+	}
+
+	&.wccty-template-woocommerce .wccty-payment-instructions {
+		background: none;
+		border: 0;
+		padding: 0;
+		color: inherit;
+	}
+
 	.payment-method {
 		margin-top: 1.5rem;
 		padding: 1rem;
@@ -319,6 +382,12 @@
 			background: var(--wccty-accent-color, #4caf50);
 			color: var(--wccty-accent-text-color, #ffffff);
 			text-align: center;
+		}
+
+		// Overrides the merchant's colors too, so a failed payment never looks successful.
+		.wccty-hero-banner--failed {
+			background: #b32d2e;
+			color: #ffffff;
 		}
 
 		.wccty-hero-check {

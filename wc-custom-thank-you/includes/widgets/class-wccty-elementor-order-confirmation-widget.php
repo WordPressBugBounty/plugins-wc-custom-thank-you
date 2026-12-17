@@ -148,28 +148,35 @@ class WCCTY_Elementor_Order_Confirmation_Widget extends \Elementor\Widget_Base {
 		);
 
 		$toggles = array(
-			'show_customer_details' => __( 'Customer details', 'wc-custom-thank-you' ),
-			'show_billing_address'  => __( 'Billing address', 'wc-custom-thank-you' ),
-			'show_shipping_address' => __( 'Shipping address', 'wc-custom-thank-you' ),
-			'show_order_note'       => __( 'Order note', 'wc-custom-thank-you' ),
-			'show_order_items'      => __( 'Order items', 'wc-custom-thank-you' ),
-			'show_order_totals'     => __( 'Order totals', 'wc-custom-thank-you' ),
-			'show_payment_method'   => __( 'Payment method', 'wc-custom-thank-you' ),
-			'show_downloads'        => __( 'Downloads (downloadable orders)', 'wc-custom-thank-you' ),
+			'show_customer_details'     => __( 'Customer details', 'wc-custom-thank-you' ),
+			'show_billing_address'      => __( 'Billing address', 'wc-custom-thank-you' ),
+			'show_shipping_address'     => __( 'Shipping address', 'wc-custom-thank-you' ),
+			'show_order_note'           => __( 'Order note', 'wc-custom-thank-you' ),
+			'show_order_items'          => __( 'Order items', 'wc-custom-thank-you' ),
+			'show_order_totals'         => __( 'Order totals', 'wc-custom-thank-you' ),
+			'show_payment_method'       => __( 'Payment method', 'wc-custom-thank-you' ),
+			'show_payment_instructions' => __( 'Payment instructions', 'wc-custom-thank-you' ),
+			'show_downloads'            => __( 'Downloads (downloadable orders)', 'wc-custom-thank-you' ),
 		);
 
 		foreach ( $toggles as $control_id => $label ) {
-			$this->add_control(
-				$control_id,
-				array(
-					'label'        => $label,
-					'type'         => \Elementor\Controls_Manager::SWITCHER,
-					'label_on'     => __( 'Show', 'wc-custom-thank-you' ),
-					'label_off'    => __( 'Hide', 'wc-custom-thank-you' ),
-					'return_value' => 'yes',
-					'default'      => 'yes',
-				)
+			$control = array(
+				'label'        => $label,
+				'type'         => \Elementor\Controls_Manager::SWITCHER,
+				'label_on'     => __( 'Show', 'wc-custom-thank-you' ),
+				'label_off'    => __( 'Hide', 'wc-custom-thank-you' ),
+				'return_value' => 'yes',
+				'default'      => 'yes',
 			);
+
+			if ( 'show_payment_instructions' === $control_id ) {
+				$control['description'] = __(
+					'What the payment method prints for an unpaid order — bank details, a reference, or a QR code. Offline gateways rely on this to get paid.',
+					'wc-custom-thank-you'
+				);
+			}
+
+			$this->add_control( $control_id, $control );
 		}
 
 		$this->end_controls_section();
@@ -316,26 +323,27 @@ class WCCTY_Elementor_Order_Confirmation_Widget extends \Elementor\Widget_Base {
 		};
 
 		return array(
-			'template'               => isset( $settings['template'] ) ? $settings['template'] : 'default',
-			'heroTitle'              => isset( $settings['hero_title'] ) ? $settings['hero_title'] : '',
+			'template'                 => isset( $settings['template'] ) ? $settings['template'] : 'default',
+			'heroTitle'                => isset( $settings['hero_title'] ) ? $settings['hero_title'] : '',
 
-			'accentColor'            => isset( $settings['accent_color'] ) ? $settings['accent_color'] : '',
-			'accentTextColor'        => isset( $settings['accent_text_color'] ) ? $settings['accent_text_color'] : '',
-			'sectionBackgroundColor' => isset( $settings['section_background_color'] ) ? $settings['section_background_color'] : '',
-			'paymentBackgroundColor' => isset( $settings['payment_background_color'] ) ? $settings['payment_background_color'] : '',
-			'paymentTextColor'       => isset( $settings['payment_text_color'] ) ? $settings['payment_text_color'] : '',
-			'paymentBorderColor'     => isset( $settings['payment_border_color'] ) ? $settings['payment_border_color'] : '',
+			'accentColor'              => isset( $settings['accent_color'] ) ? $settings['accent_color'] : '',
+			'accentTextColor'          => isset( $settings['accent_text_color'] ) ? $settings['accent_text_color'] : '',
+			'sectionBackgroundColor'   => isset( $settings['section_background_color'] ) ? $settings['section_background_color'] : '',
+			'paymentBackgroundColor'   => isset( $settings['payment_background_color'] ) ? $settings['payment_background_color'] : '',
+			'paymentTextColor'         => isset( $settings['payment_text_color'] ) ? $settings['payment_text_color'] : '',
+			'paymentBorderColor'       => isset( $settings['payment_border_color'] ) ? $settings['payment_border_color'] : '',
 
-			'showCustomerDetails'    => $is_on( isset( $settings['show_customer_details'] ) ? $settings['show_customer_details'] : 'yes' ),
-			'showBillingAddress'     => $is_on( isset( $settings['show_billing_address'] ) ? $settings['show_billing_address'] : 'yes' ),
-			'showShippingAddress'    => $is_on( isset( $settings['show_shipping_address'] ) ? $settings['show_shipping_address'] : 'yes' ),
-			'showOrderNote'          => $is_on( isset( $settings['show_order_note'] ) ? $settings['show_order_note'] : 'yes' ),
-			'showOrderItems'         => $is_on( isset( $settings['show_order_items'] ) ? $settings['show_order_items'] : 'yes' ),
-			'showOrderTotals'        => $is_on( isset( $settings['show_order_totals'] ) ? $settings['show_order_totals'] : 'yes' ),
-			'showPaymentMethod'      => $is_on( isset( $settings['show_payment_method'] ) ? $settings['show_payment_method'] : 'yes' ),
-			'showDownloads'          => $is_on( isset( $settings['show_downloads'] ) ? $settings['show_downloads'] : 'yes' ),
-			'showProductImages'      => $is_on( isset( $settings['show_product_images'] ) ? $settings['show_product_images'] : 'yes' ),
-			'showSku'                => $is_on( isset( $settings['show_sku'] ) ? $settings['show_sku'] : '' ),
+			'showCustomerDetails'      => $is_on( isset( $settings['show_customer_details'] ) ? $settings['show_customer_details'] : 'yes' ),
+			'showBillingAddress'       => $is_on( isset( $settings['show_billing_address'] ) ? $settings['show_billing_address'] : 'yes' ),
+			'showShippingAddress'      => $is_on( isset( $settings['show_shipping_address'] ) ? $settings['show_shipping_address'] : 'yes' ),
+			'showOrderNote'            => $is_on( isset( $settings['show_order_note'] ) ? $settings['show_order_note'] : 'yes' ),
+			'showOrderItems'           => $is_on( isset( $settings['show_order_items'] ) ? $settings['show_order_items'] : 'yes' ),
+			'showOrderTotals'          => $is_on( isset( $settings['show_order_totals'] ) ? $settings['show_order_totals'] : 'yes' ),
+			'showPaymentMethod'        => $is_on( isset( $settings['show_payment_method'] ) ? $settings['show_payment_method'] : 'yes' ),
+			'showPaymentInstructions'  => $is_on( isset( $settings['show_payment_instructions'] ) ? $settings['show_payment_instructions'] : 'yes' ),
+			'showDownloads'            => $is_on( isset( $settings['show_downloads'] ) ? $settings['show_downloads'] : 'yes' ),
+			'showProductImages'        => $is_on( isset( $settings['show_product_images'] ) ? $settings['show_product_images'] : 'yes' ),
+			'showSku'                  => $is_on( isset( $settings['show_sku'] ) ? $settings['show_sku'] : '' ),
 		);
 	}
 
@@ -366,13 +374,14 @@ class WCCTY_Elementor_Order_Confirmation_Widget extends \Elementor\Widget_Base {
 	/**
 	 * Grab the most recent order so the editor can show a realistic preview.
 	 *
-	 * Only ever used inside the Elementor editor/preview (never on the front end),
-	 * where the user already has permission to manage the site's content.
+	 * Only ever used inside the Elementor editor/preview (never on the front end).
+	 * Editing content does not imply access to customer details, so users who cannot
+	 * manage orders get the placeholder instead.
 	 *
 	 * @return WC_Order|null
 	 */
 	private function get_preview_order() {
-		if ( ! function_exists( 'wc_get_orders' ) ) {
+		if ( ! function_exists( 'wc_get_orders' ) || ! current_user_can( 'edit_shop_orders' ) ) {
 			return null;
 		}
 
@@ -424,12 +433,14 @@ class WCCTY_Elementor_Order_Confirmation_Widget extends \Elementor\Widget_Base {
 
 		$wrapper = 'class="' . esc_attr( $classes ) . '"';
 
-		echo WCCTY_Order_Confirmation_Renderer::render( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer returns fully-escaped, trusted markup.
+		$html = WCCTY_Order_Confirmation_Renderer::render(
 			$attributes,
 			'',
 			$wrapper,
 			$order,
 			$is_preview
 		);
+
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer returns fully-escaped, trusted markup.
 	}
 }

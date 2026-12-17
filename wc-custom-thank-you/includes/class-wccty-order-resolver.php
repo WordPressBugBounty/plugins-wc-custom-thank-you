@@ -24,10 +24,32 @@ if ( class_exists( 'WCCTY_Order_Resolver', false ) ) {
 final class WCCTY_Order_Resolver {
 
 	/**
+	 * Request parameters that are never carried over to another URL.
+	 *
+	 * @var string[]
+	 */
+	const EXCLUDED_PARAMETERS = array( 'order', 'key', 'add-to-cart', 'remove_coupon', 'remove_item', 'undo_item', 'wc-ajax' );
+
+	/**
+	 * Order the request has a valid key for, but whose customer has not been verified.
+	 *
+	 * @var WC_Order|null
+	 */
+	private static $unverified_order = null;
+
+	/**
+	 * How the visitor must identify themselves: 'login', 'email', or '' when they need not.
+	 *
+	 * @var string
+	 */
+	private static $verification_type = '';
+
+	/**
 	 * Resolve and validate the order for the current request.
 	 *
 	 * Returns a valid WC_Order only when the request carries an order key that
-	 * matches the resolved order. The result is memoized for the whole request.
+	 * matches the resolved order, and the visitor passes the same identity checks
+	 * WooCommerce applies to its order-received page. The result is memoized for the whole request.
 	 *
 	 * @return WC_Order|false
 	 */
@@ -71,12 +93,209 @@ final class WCCTY_Order_Resolver {
 			&& $maybe_order->get_id() === $order_id
 			&& hash_equals( (string) $maybe_order->get_order_key(), (string) $order_key )
 		) {
-			$order = $maybe_order;
-		} else {
-			$order = false;
+			self::$verification_type = self::get_required_verification( $maybe_order );
+
+			if ( '' !== self::$verification_type ) {
+				self::$unverified_order = $maybe_order;
+			} else {
+				$order = $maybe_order;
+			}
 		}
 
 		return $order;
+	}
+
+	/**
+	 * Whether the request is about an order.
+	 *
+	 * True for any request with both an order ID and a key, even when they do not match, as
+	 * WooCommerce then shows its general message. With a key alone, the key must belong to an
+	 * order, because other features use a `key` parameter too.
+	 *
+	 * @return bool
+	 */
+	public static function request_has_order() {
+		if ( '' === self::get_order_key_from_request() ) {
+			return false;
+		}
+
+		return self::get_order_id_from_request() > 0
+			|| false !== self::get_order_from_request()
+			|| null !== self::$unverified_order;
+	}
+
+	/**
+	 * How the visitor must identify themselves before seeing the order.
+	 *
+	 * An order key alone is not enough: links leak through browser history, referrers and
+	 * forwarded messages. This mirrors WC_Shortcode_Checkout::order_received(), including
+	 * its filters, so a store's existing customizations also apply here.
+	 *
+	 * @param WC_Order $order Order whose key has already been validated.
+	 * @return string 'login', 'email', or an empty string when the order can be shown.
+	 */
+	private static function get_required_verification( $order ) {
+		if ( current_user_can( 'read_private_shop_orders' ) ) {
+			return '';
+		}
+
+		$customer_id = (int) $order->get_customer_id();
+
+		if ( $customer_id && get_current_user_id() === $customer_id ) {
+			return '';
+		}
+
+		/** This filter is documented in woocommerce/includes/shortcodes/class-wc-shortcode-checkout.php. */
+		if ( $customer_id && apply_filters( 'woocommerce_order_received_verify_known_shoppers', true ) ) {
+			return 'login';
+		}
+
+		$billing_email = (string) $order->get_billing_email();
+
+		// Without a billing email there is nothing to verify against.
+		if ( '' === $billing_email ) {
+			return '';
+		}
+
+		/** This filter is documented in woocommerce/src/Internal/Utilities/Users.php. */
+		$grace_period = (int) apply_filters( 'woocommerce_order_email_verification_grace_period', 10 * MINUTE_IN_SECONDS, $order, 'order-received' );
+		$date_created = $order->get_date_created();
+
+		if ( $date_created instanceof WC_DateTime && time() - $date_created->getTimestamp() <= $grace_period ) {
+			return '';
+		}
+
+		$customer      = WC()->session ? WC()->session->get( 'customer' ) : null;
+		$session_email = is_array( $customer ) && isset( $customer['email'] ) ? (string) $customer['email'] : '';
+		$required      = 0 !== strcasecmp( $session_email, $billing_email ) && 0 !== strcasecmp( self::get_submitted_email(), $billing_email );
+
+		/** This filter is documented in woocommerce/src/Internal/Utilities/Users.php. */
+		return apply_filters( 'woocommerce_order_email_verification_required', $required, $order, 'order-received' ) ? 'email' : '';
+	}
+
+	/**
+	 * Email address submitted through WooCommerce's verification form.
+	 *
+	 * @return string Empty string unless the form was submitted with a valid nonce.
+	 */
+	private static function get_submitted_email() {
+		if ( ! isset( $_POST['email'], $_POST['check_submission'] ) || ! is_string( $_POST['email'] ) || ! is_string( $_POST['check_submission'] ) ) {
+			return '';
+		}
+
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['check_submission'] ) ), 'wc_verify_email' ) ) {
+			return '';
+		}
+
+		return sanitize_email( wp_unslash( $_POST['email'] ) );
+	}
+
+	/**
+	 * URL showing an order on the given page, keeping what the payment gateway sent back.
+	 *
+	 * @param string $page_url  Page URL.
+	 * @param int    $order_id  Order ID.
+	 * @param string $order_key Order key.
+	 * @return string
+	 */
+	public static function get_order_url( $page_url, $order_id, $order_key ) {
+		return self::add_return_parameters(
+			add_query_arg(
+				array(
+					'order' => $order_id,
+					'key'   => $order_key,
+				),
+				$page_url
+			)
+		);
+	}
+
+	/**
+	 * Add the current request's extra parameters, such as a gateway's transaction ID.
+	 *
+	 * Gateways read these on the thank-you hooks. WordPress's own query variables are left
+	 * out because they decide which page is displayed, and WooCommerce's cart actions
+	 * because they would run again.
+	 *
+	 * @param string $url URL that already has a query string.
+	 * @return string
+	 */
+	private static function add_return_parameters( $url ) {
+		global $wp;
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Passed on unchanged and URL-encoded, never used here.
+		$parameters = array_diff_key( wp_unslash( $_GET ), array_flip( $wp->public_query_vars ), array_flip( self::EXCLUDED_PARAMETERS ) );
+
+		if ( empty( $parameters ) ) {
+			return $url;
+		}
+
+		// Parameters belong before any fragment, which browsers do not send.
+		$parts = explode( '#', $url, 2 );
+
+		// Unlike add_query_arg(), this also encodes the parameter names.
+		$parts[0] .= '&' . http_build_query( $parameters, '', '&', PHP_QUERY_RFC3986 );
+
+		return implode( '#', $parts );
+	}
+
+	/**
+	 * Form the visitor must complete before the requested order can be shown.
+	 *
+	 * @return string Form markup, or an empty string when no verification is pending.
+	 */
+	public static function get_verification_markup() {
+		self::get_order_from_request();
+
+		$order = self::$unverified_order;
+
+		if ( null === $order ) {
+			return '';
+		}
+
+		$url       = $order->get_checkout_order_received_url();
+		$permalink = is_singular() ? get_permalink( get_queried_object_id() ) : false;
+
+		// Return to the page being viewed, unless it is WooCommerce's own endpoint.
+		if ( $permalink && ! is_wc_endpoint_url( 'order-received' ) ) {
+			$url = self::get_order_url( $permalink, $order->get_id(), $order->get_order_key() );
+		} else {
+			$url = self::add_return_parameters( $url );
+		}
+
+		ob_start();
+
+		echo '<div class="woocommerce">';
+
+		if ( 'login' === self::$verification_type && is_user_logged_in() ) {
+			// WooCommerce's login form prints nothing for a visitor who is already logged in.
+			wc_print_notice(
+				sprintf(
+					/* translators: 1: opening logout link, 2: closing logout link. */
+					esc_html__( 'This order belongs to a different account. %1$sLog out%2$s, then log in to that account to view it.', 'wc-custom-thank-you' ),
+					'<a href="' . esc_url( wp_logout_url( $url ) ) . '">',
+					'</a>'
+				),
+				'notice'
+			);
+		} elseif ( 'login' === self::$verification_type ) {
+			// Includes the reason when a login attempt has just failed.
+			wc_print_notices();
+			wc_print_notice( esc_html__( 'Please log in to your account to view this order.', 'wc-custom-thank-you' ), 'notice' );
+			woocommerce_login_form( array( 'redirect' => $url ) );
+		} else {
+			wc_get_template(
+				'checkout/form-verify-email.php',
+				array(
+					'failed_submission' => ! empty( $_POST['email'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only selects an error message.
+					'verify_url'        => $url,
+				)
+			);
+		}
+
+		echo '</div>';
+
+		return WCCTY_Shortcode_Guard::neutralize( (string) ob_get_clean() );
 	}
 
 	/**

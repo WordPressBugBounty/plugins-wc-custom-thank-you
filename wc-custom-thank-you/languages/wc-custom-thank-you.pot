@@ -2,16 +2,17 @@
 # This file is distributed under the GNU General Public License v3.0.
 msgid ""
 msgstr ""
-"Project-Id-Version: Custom Thank You Page for WooCommerce 2.2.0\n"
+"Project-Id-Version: Custom Thank You Page for WooCommerce 2.2.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wc-custom-thank-you\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-07-08T08:18:51+00:00\n"
+"POT-Creation-Date: 2026-12-15T11:32:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.10.0\n"
+"X-Domain: wc-custom-thank-you\n"
 
 #. Plugin Name of the plugin
 #: woocommerce-custom-thankyou.php
@@ -60,28 +61,43 @@ msgstr ""
 msgid "Custom Thank You"
 msgstr ""
 
-#: includes/class-wccty-frontend.php:452
-#: includes/templates/woocommerce.php:20
+#: includes/class-wccty-frontend.php:513
+#: includes/templates/woocommerce.php:21
 #: build/index.js:1
-#: src/edit.js:391
+#: src/edit.js:416
 msgid "Thank you. Your order has been received."
 msgstr ""
 
-#: includes/class-wccty-order-confirmation-renderer.php:232
+#: includes/class-wccty-order-confirmation-renderer.php:281
 msgid "WooCommerce is not installed or activated. This block requires WooCommerce to function."
 msgstr ""
 
-#: includes/class-wccty-order-confirmation-renderer.php:253
+#: includes/class-wccty-order-confirmation-renderer.php:302
 msgid "Order Confirmation — this area displays the customer's order details (items, totals, and addresses) on your Thank You page. There is no order to preview here yet."
 msgstr ""
 
-#: includes/class-wccty-order-confirmation-renderer.php:259
+#: includes/class-wccty-order-confirmation-renderer.php:317
 msgid "No order found. Please complete a purchase to view order details."
 msgstr ""
 
-#: includes/class-wccty-order-confirmation-renderer.php:345
-#: includes/templates/woocommerce.php:168
+#: includes/class-wccty-order-confirmation-renderer.php:381
+#: build/index.js:1
+#: src/edit.js:259
+msgid "Payment instructions from the customer’s payment method — bank details, a payment reference, or a QR code — appear here while the order awaits payment."
+msgstr ""
+
+#: includes/class-wccty-order-confirmation-renderer.php:532
+#: includes/templates/woocommerce.php:177
 msgid "N/A"
+msgstr ""
+
+#. translators: 1: opening logout link, 2: closing logout link.
+#: includes/class-wccty-order-resolver.php:256
+msgid "This order belongs to a different account. %1$sLog out%2$s, then log in to that account to view it."
+msgstr ""
+
+#: includes/class-wccty-order-resolver.php:265
+msgid "Please log in to your account to view this order."
 msgstr ""
 
 #. translators: %s: order number.
@@ -96,218 +112,230 @@ msgstr ""
 
 #: includes/templates/default.php:41
 #: build/index.js:1
-#: src/edit.js:255
+#: src/edit.js:278
 msgid "Status:"
 msgstr ""
 
-#: includes/templates/default.php:48
-#: includes/templates/hero.php:67
+#: includes/templates/default.php:54
+#: includes/templates/hero.php:76
 #: build/index.js:1
 #: src/edit.js:215
 msgid "Order Note"
 msgstr ""
 
-#: includes/templates/default.php:58
-#: includes/templates/hero.php:165
+#: includes/templates/default.php:64
+#: includes/templates/hero.php:174
 #: build/index.js:1
 #: src/edit.js:144
 msgid "Customer Details"
 msgstr ""
 
-#: includes/templates/default.php:73
-#: includes/templates/hero.php:180
+#: includes/templates/default.php:79
+#: includes/templates/hero.php:189
 #: build/index.js:1
 #: src/edit.js:156
 msgid "Billing Address"
 msgstr ""
 
-#: includes/templates/default.php:90
-#: includes/templates/hero.php:197
+#: includes/templates/default.php:96
+#: includes/templates/hero.php:206
 #: build/index.js:1
 #: src/edit.js:166
 msgid "Shipping Address"
 msgstr ""
 
-#: includes/templates/default.php:104
-#: includes/templates/hero.php:211
-#: includes/templates/woocommerce.php:188
+#: includes/templates/default.php:110
+#: includes/templates/hero.php:220
+#: includes/templates/woocommerce.php:197
 msgid "Same as billing address"
 msgstr ""
 
-#: includes/templates/default.php:115
-#: includes/templates/hero.php:74
+#: includes/templates/default.php:121
+#: includes/templates/hero.php:83
 #: build/index.js:1
-#: src/edit.js:265
-#: src/edit.js:361
+#: src/edit.js:289
+#: src/edit.js:386
 msgid "Order Items"
 msgstr ""
 
-#: includes/templates/default.php:119
-#: includes/templates/woocommerce.php:65
+#: includes/templates/default.php:125
+#: includes/templates/woocommerce.php:74
 #: build/index.js:1
-#: src/edit.js:269
-#: src/edit.js:436
+#: src/edit.js:293
+#: src/edit.js:462
 msgid "Product"
 msgstr ""
 
-#: includes/templates/default.php:120
+#: includes/templates/default.php:126
 #: build/index.js:1
-#: src/edit.js:270
+#: src/edit.js:294
 msgid "Quantity"
 msgstr ""
 
-#: includes/templates/default.php:121
+#: includes/templates/default.php:127
 #: build/index.js:1
-#: src/edit.js:271
+#: src/edit.js:295
 msgid "Price"
 msgstr ""
 
 #. translators: %s: product SKU.
-#: includes/templates/default.php:141
-#: includes/templates/hero.php:101
-#: includes/templates/woocommerce.php:99
+#: includes/templates/default.php:147
+#: includes/templates/hero.php:110
+#: includes/templates/woocommerce.php:108
 msgid "SKU: %s"
 msgstr ""
 
-#: includes/templates/default.php:161
-#: includes/templates/hero.php:117
-#: includes/templates/woocommerce.php:132
+#: includes/templates/default.php:167
+#: includes/templates/hero.php:126
+#: includes/templates/woocommerce.php:141
 #: build/index.js:1
 #: src/edit.js:233
 msgid "Downloads"
 msgstr ""
 
-#: includes/templates/default.php:175
-#: includes/templates/hero.php:131
-#: includes/templates/woocommerce.php:146
+#: includes/templates/default.php:181
+#: includes/templates/hero.php:140
+#: includes/templates/woocommerce.php:155
 msgid "Download"
 msgstr ""
 
-#: includes/templates/default.php:207
+#: includes/templates/default.php:213
 #: build/index.js:1
-#: src/edit.js:299
+#: src/edit.js:323
 msgid "Payment Method:"
 msgstr ""
 
 #: includes/templates/hero.php:26
+msgid "Payment failed"
+msgstr ""
+
+#: includes/templates/hero.php:28
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:125
 #: build/index.js:1
 #: src/edit.js:34
-#: src/edit.js:322
+#: src/edit.js:346
 msgid "Thank you for your order!"
 msgstr ""
 
 #. translators: 1: order number, 2: order status.
-#: includes/templates/hero.php:35
+#: includes/templates/hero.php:38
 msgid "Order #%1$s · %2$s"
 msgstr ""
 
-#: includes/templates/hero.php:46
+#: includes/templates/hero.php:49
 #: build/index.js:1
-#: src/edit.js:335
+#: src/edit.js:359
 msgid "Order date"
 msgstr ""
 
-#: includes/templates/hero.php:52
-#: includes/templates/woocommerce.php:66
+#: includes/templates/hero.php:55
+#: includes/templates/woocommerce.php:75
 #: build/index.js:1
-#: src/edit.js:342
-#: src/edit.js:437
+#: src/edit.js:366
+#: src/edit.js:463
 msgid "Total"
 msgstr ""
 
-#: includes/templates/hero.php:59
+#: includes/templates/hero.php:62
 #: build/index.js:1
-#: src/edit.js:350
+#: src/edit.js:374
 msgid "Payment"
 msgstr ""
 
 #. translators: %s: quantity ordered.
-#: includes/templates/hero.php:90
+#: includes/templates/hero.php:99
 msgid "Qty: %s"
 msgstr ""
 
-#: includes/templates/woocommerce.php:25
+#: includes/templates/payment-failed.php:14
+msgid "Your payment could not be processed, so this order is not complete. Please try again."
+msgstr ""
+
+#: includes/templates/payment-failed.php:25
+msgid "Pay for this order"
+msgstr ""
+
+#: includes/templates/woocommerce.php:27
 #: build/index.js:1
-#: src/edit.js:399
+#: src/edit.js:424
 msgid "Order number:"
 msgstr ""
 
-#: includes/templates/woocommerce.php:29
+#: includes/templates/woocommerce.php:31
 #: build/index.js:1
-#: src/edit.js:403
+#: src/edit.js:428
 msgid "Date:"
 msgstr ""
 
-#: includes/templates/woocommerce.php:34
+#: includes/templates/woocommerce.php:36
 #: build/index.js:1
-#: src/edit.js:407
+#: src/edit.js:432
 msgid "Email:"
 msgstr ""
 
-#: includes/templates/woocommerce.php:40
+#: includes/templates/woocommerce.php:42
 #: build/index.js:1
 #: src/edit.js:199
-#: src/edit.js:412
-#: src/edit.js:469
+#: src/edit.js:437
+#: src/edit.js:495
 msgid "Total:"
 msgstr ""
 
-#: includes/templates/woocommerce.php:46
+#: includes/templates/woocommerce.php:48
 #: build/index.js:1
-#: src/edit.js:418
+#: src/edit.js:443
 msgid "Payment method:"
 msgstr ""
 
-#: includes/templates/woocommerce.php:60
+#: includes/templates/woocommerce.php:69
 #: build/index.js:1
-#: src/edit.js:429
+#: src/edit.js:455
 msgid "Order details"
 msgstr ""
 
 #. translators: %s: item quantity.
-#: includes/templates/woocommerce.php:88
+#: includes/templates/woocommerce.php:97
 msgid "× %s"
 msgstr ""
 
-#: includes/templates/woocommerce.php:166
+#: includes/templates/woocommerce.php:175
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:152
 #: build/index.js:1
-#: src/edit.js:486
-#: src/edit.js:661
+#: src/edit.js:512
+#: src/edit.js:689
 msgid "Billing address"
 msgstr ""
 
-#: includes/templates/woocommerce.php:181
+#: includes/templates/woocommerce.php:190
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:153
 #: build/index.js:1
-#: src/edit.js:500
-#: src/edit.js:666
+#: src/edit.js:526
+#: src/edit.js:694
 msgid "Shipping address"
 msgstr ""
 
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:100
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:108
 #: build/index.js:1
-#: src/edit.js:628
+#: src/edit.js:656
 msgid "Layout"
 msgstr ""
 
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:112
 #: build/index.js:1
-#: src/edit.js:632
+#: src/edit.js:660
 msgid "Default"
 msgstr ""
 
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:113
 #: build/index.js:1
-#: src/edit.js:636
+#: src/edit.js:664
 msgid "WooCommerce Core"
 msgstr ""
 
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:114
 #: build/index.js:1
-#: src/edit.js:640
+#: src/edit.js:668
 msgid "Hero + summary cards"
 msgstr ""
 
@@ -317,116 +345,128 @@ msgstr ""
 
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:145
 #: build/index.js:1
-#: src/edit.js:652
+#: src/edit.js:680
 msgid "Sections"
 msgstr ""
 
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:151
 #: build/index.js:1
-#: src/edit.js:656
+#: src/edit.js:684
 msgid "Customer details"
 msgstr ""
 
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:154
 #: build/index.js:1
-#: src/edit.js:671
+#: src/edit.js:699
 msgid "Order note"
 msgstr ""
 
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:155
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:187
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:194
 #: build/index.js:1
-#: src/edit.js:676
-#: src/edit.js:698
+#: src/edit.js:704
+#: src/edit.js:735
 msgid "Order items"
 msgstr ""
 
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:156
 #: build/index.js:1
-#: src/edit.js:681
+#: src/edit.js:709
 msgid "Order totals"
 msgstr ""
 
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:157
 #: build/index.js:1
-#: src/edit.js:686
+#: src/edit.js:714
 msgid "Payment method"
 msgstr ""
 
 #: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:158
 #: build/index.js:1
-#: src/edit.js:691
+#: src/edit.js:719
+msgid "Payment instructions"
+msgstr ""
+
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:159
+#: build/index.js:1
+#: src/edit.js:728
 msgid "Downloads (downloadable orders)"
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:167
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:197
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:209
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:166
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:204
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:216
 msgid "Show"
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:168
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:198
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:210
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:167
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:205
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:217
 msgid "Hide"
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:195
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:173
 #: build/index.js:1
-#: src/edit.js:702
+#: src/edit.js:720
+msgid "What the payment method prints for an unpaid order — bank details, a reference, or a QR code. Offline gateways rely on this to get paid."
+msgstr ""
+
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:202
+#: build/index.js:1
+#: src/edit.js:739
 msgid "Show product images"
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:207
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:214
 #: build/index.js:1
-#: src/edit.js:707
+#: src/edit.js:744
 msgid "Show product SKU"
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:236
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:243
 #: build/index.js:1
-#: src/edit.js:714
-#: src/edit.js:724
+#: src/edit.js:751
+#: src/edit.js:761
 msgid "Colors"
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:245
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:252
 msgid "The WooCommerce Core layout uses your theme's WooCommerce styling, so these color options do not apply."
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:256
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:263
 #: build/index.js:1
-#: src/edit.js:582
+#: src/edit.js:610
 msgid "Status badge / hero background"
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:261
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:268
 #: build/index.js:1
-#: src/edit.js:587
+#: src/edit.js:615
 msgid "Status badge / hero text"
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:266
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:273
 #: build/index.js:1
-#: src/edit.js:593
+#: src/edit.js:621
 msgid "Section background (cards, totals)"
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:271
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:278
 #: build/index.js:1
-#: src/edit.js:606
+#: src/edit.js:634
 msgid "Payment box background"
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:276
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:283
 #: build/index.js:1
-#: src/edit.js:612
+#: src/edit.js:640
 msgid "Payment box text"
 msgstr ""
 
-#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:281
+#: includes/widgets/class-wccty-elementor-order-confirmation-widget.php:288
 #: build/index.js:1
-#: src/edit.js:618
+#: src/edit.js:646
 msgid "Payment box border"
 msgstr ""
 
@@ -457,29 +497,29 @@ msgstr ""
 
 #: build/index.js:1
 #: src/edit.js:129
-#: src/edit.js:449
+#: src/edit.js:475
 msgid "SKU: SAMPLE-123"
 msgstr ""
 
 #: build/index.js:1
 #: src/edit.js:158
 #: src/edit.js:168
-#: src/edit.js:491
-#: src/edit.js:505
+#: src/edit.js:517
+#: src/edit.js:531
 msgid "123 Main Street"
 msgstr ""
 
 #: build/index.js:1
 #: src/edit.js:160
 #: src/edit.js:170
-#: src/edit.js:493
-#: src/edit.js:507
+#: src/edit.js:519
+#: src/edit.js:533
 msgid "City, State 12345"
 msgstr ""
 
 #: build/index.js:1
 #: src/edit.js:187
-#: src/edit.js:465
+#: src/edit.js:491
 msgid "Subtotal:"
 msgstr ""
 
@@ -504,32 +544,32 @@ msgid "Sample Download File"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:250
+#: src/edit.js:273
 msgid "Order #12345"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:252
+#: src/edit.js:275
 msgid "Order Date: January 1, 2024"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:328
+#: src/edit.js:352
 msgid "Order #12345 · Processing"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:368
+#: src/edit.js:393
 msgid "Qty: 2"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:626
+#: src/edit.js:654
 msgid "Template"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:716
+#: src/edit.js:753
 msgid "The WooCommerce Core layout uses your theme’s WooCommerce styling, so the block’s color options do not apply here."
 msgstr ""
 

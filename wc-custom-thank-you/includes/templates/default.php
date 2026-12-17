@@ -39,9 +39,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</p>
 	<p class="order-status">
 		<strong><?php esc_html_e( 'Status:', 'wc-custom-thank-you' ); ?></strong>
-		<span class="status-badge"><?php echo esc_html( wc_get_order_status_name( $wccty_order_data['status'] ) ); ?></span>
+		<span class="<?php echo esc_attr( $wccty_is_failed ? 'status-badge status-badge--failed' : 'status-badge' ); ?>"><?php echo esc_html( wc_get_order_status_name( $wccty_order_data['status'] ) ); ?></span>
 	</p>
 </div>
+
+<?php if ( '' !== $wccty_payment_instructions ) : ?>
+	<div class="wccty-payment-instructions">
+		<?php echo $wccty_payment_instructions; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Gateway thank-you hook output, printed raw exactly as WooCommerce core prints it on its order-received surfaces. ?>
+	</div>
+<?php endif; ?>
 
 <?php if ( $wccty_show['showOrderNote'] && '' !== (string) $wccty_order_data['customer_note'] ) : ?>
 	<div class="order-customer-note">

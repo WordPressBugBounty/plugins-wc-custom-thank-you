@@ -242,6 +242,29 @@ function Downloads( { show } ) {
 	);
 }
 
+/**
+ * Payment-instructions placeholder shared by the previews.
+ *
+ * On the front end this section carries whatever the order's payment gateway
+ * prints on the `woocommerce_thankyou_{gateway}` hook (bank details, a payment
+ * reference, a QR code); the editor has no order, so it shows a hint instead.
+ */
+function PaymentInstructions( { show } ) {
+	if ( ! show ) {
+		return null;
+	}
+	return (
+		<div className="wccty-payment-instructions">
+			<p className="wccty-payment-instructions__placeholder">
+				{ __(
+					'Payment instructions from the customer’s payment method — bank details, a payment reference, or a QR code — appear here while the order awaits payment.',
+					'wc-custom-thank-you'
+				) }
+			</p>
+		</div>
+	);
+}
+
 /** "Default" template preview. */
 function DefaultPreview( { s } ) {
 	return (
@@ -257,6 +280,7 @@ function DefaultPreview( { s } ) {
 				</p>
 			</div>
 
+			<PaymentInstructions show={ s.showPaymentInstructions } />
 			<OrderNote show={ s.showOrderNote } />
 			<AddressCards s={ s } />
 
@@ -354,6 +378,7 @@ function HeroPreview( { s, heroTitle, setHeroTitle } ) {
 				) }
 			</div>
 
+			<PaymentInstructions show={ s.showPaymentInstructions } />
 			<OrderNote show={ s.showOrderNote } />
 
 			{ s.showOrderItems && (
@@ -421,6 +446,7 @@ function WooPreview( { s } ) {
 				) }
 			</ul>
 
+			<PaymentInstructions show={ s.showPaymentInstructions } />
 			<OrderNote show={ s.showOrderNote } />
 
 			{ ( s.showOrderItems || s.showOrderTotals ) && (
@@ -532,6 +558,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		showOrderItems,
 		showOrderTotals,
 		showPaymentMethod,
+		showPaymentInstructions,
 		showDownloads,
 		showProductImages,
 		showSku,
@@ -546,6 +573,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		showOrderItems,
 		showOrderTotals,
 		showPaymentMethod,
+		showPaymentInstructions,
 		showDownloads,
 		showProductImages,
 		showSku,
@@ -686,6 +714,15 @@ export default function Edit( { attributes, setAttributes } ) {
 						label={ __( 'Payment method', 'wc-custom-thank-you' ) }
 						checked={ showPaymentMethod }
 						onChange={ toggle( 'showPaymentMethod' ) }
+					/>
+					<ToggleControl
+						label={ __( 'Payment instructions', 'wc-custom-thank-you' ) }
+						help={ __(
+							'What the payment method prints for an unpaid order — bank details, a reference, or a QR code. Offline gateways rely on this to get paid.',
+							'wc-custom-thank-you'
+						) }
+						checked={ showPaymentInstructions }
+						onChange={ toggle( 'showPaymentInstructions' ) }
 					/>
 					<ToggleControl
 						label={ __( 'Downloads (downloadable orders)', 'wc-custom-thank-you' ) }

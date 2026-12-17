@@ -16,9 +16,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 ?>
 <div class="woocommerce">
-	<p class="woocommerce-notice woocommerce-notice--success woocommerce-thankyou-order-received">
-		<?php esc_html_e( 'Thank you. Your order has been received.', 'wc-custom-thank-you' ); ?>
-	</p>
+	<?php if ( ! $wccty_is_failed ) : ?>
+		<p class="woocommerce-notice woocommerce-notice--success woocommerce-thankyou-order-received">
+			<?php esc_html_e( 'Thank you. Your order has been received.', 'wc-custom-thank-you' ); ?>
+		</p>
+	<?php endif; ?>
 
 	<ul class="woocommerce-order-overview woocommerce-thankyou-order-details order_details">
 		<li class="woocommerce-order-overview__order order">
@@ -48,6 +50,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</li>
 		<?php endif; ?>
 	</ul>
+
+	<?php // Same position core gives `woocommerce_thankyou_{gateway}` in checkout/thankyou.php: after the overview, before the details. ?>
+	<?php if ( '' !== $wccty_payment_instructions ) : ?>
+		<div class="wccty-payment-instructions">
+			<?php echo $wccty_payment_instructions; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Gateway thank-you hook output, printed raw exactly as WooCommerce core prints it on its order-received surfaces. ?>
+		</div>
+	<?php endif; ?>
 
 	<?php if ( $wccty_show['showOrderNote'] && '' !== (string) $wccty_order_data['customer_note'] ) : ?>
 		<p class="woocommerce-thankyou-order-note">

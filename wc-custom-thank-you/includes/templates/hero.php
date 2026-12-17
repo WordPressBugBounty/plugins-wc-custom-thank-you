@@ -14,19 +14,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 ?>
-<div class="wccty-hero-banner">
+<div class="<?php echo esc_attr( $wccty_is_failed ? 'wccty-hero-banner wccty-hero-banner--failed' : 'wccty-hero-banner' ); ?>">
 	<span class="wccty-hero-check" aria-hidden="true">
 		<svg viewBox="0 0 24 24" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
-			<path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+			<path d="<?php echo esc_attr( $wccty_is_failed ? 'M18 6 6 18M6 6l12 12' : 'M20 6 9 17l-5-5' ); ?>" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
 		</svg>
 	</span>
 	<?php
 	$wccty_hero_title = isset( $wccty_attributes['heroTitle'] ) ? (string) $wccty_attributes['heroTitle'] : '';
-	if ( '' === trim( wp_strip_all_tags( $wccty_hero_title ) ) ) {
+	if ( $wccty_is_failed ) {
+		$wccty_hero_title = __( 'Payment failed', 'wc-custom-thank-you' );
+	} elseif ( '' === trim( wp_strip_all_tags( $wccty_hero_title ) ) ) {
 		$wccty_hero_title = __( 'Thank you for your order!', 'wc-custom-thank-you' );
 	}
 	?>
-	<h2 class="wccty-hero-title"><?php echo wp_kses_post( $wccty_hero_title ); ?></h2>
+	<?php // Merchant-authored, so its shortcodes run here: the renderer neutralizes any left in the template output. ?>
+	<h2 class="wccty-hero-title"><?php echo do_shortcode( wp_kses_post( $wccty_hero_title ) ); ?></h2>
 	<p class="wccty-hero-subtitle">
 		<?php
 		echo esc_html(
@@ -61,6 +64,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	<?php endif; ?>
 </div>
+
+<?php if ( '' !== $wccty_payment_instructions ) : ?>
+	<div class="wccty-payment-instructions">
+		<?php echo $wccty_payment_instructions; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Gateway thank-you hook output, printed raw exactly as WooCommerce core prints it on its order-received surfaces. ?>
+	</div>
+<?php endif; ?>
 
 <?php if ( $wccty_show['showOrderNote'] && '' !== (string) $wccty_order_data['customer_note'] ) : ?>
 	<div class="order-customer-note">

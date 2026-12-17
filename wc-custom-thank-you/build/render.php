@@ -39,8 +39,10 @@ if ( '' !== $wccty_color_style ) {
 
 $wccty_wrapper_attributes = get_block_wrapper_attributes( $wccty_wrapper_args );
 
-echo WCCTY_Order_Confirmation_Renderer::render( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer returns fully-escaped, trusted markup.
+$wccty_html = WCCTY_Order_Confirmation_Renderer::render(
 	$wccty_attributes,
 	$wccty_inner_content,
 	$wccty_wrapper_attributes
 );
+
+echo $wccty_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer returns fully-escaped, trusted markup.

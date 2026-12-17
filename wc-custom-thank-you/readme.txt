@@ -1,12 +1,12 @@
 === Custom Thank You Page for WooCommerce ===
 Contributors: riaanknoetze, nicolamustone
 Tags: woocommerce, custom thank you page, woo thank you page, order confirmation page, order received page
-Requires at least: 6.5
-Tested up to: 7.0
+Requires at least: 6.6
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.0
-WC requires at least: 8.0
-WC tested up to: 10.9.3
+Stable tag: 2.2.1
+WC requires at least: 9.0
+WC tested up to: 11.3.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -86,10 +86,10 @@ If you want to help, consider [translating the plugin into your language](https:
 
 = Minimum Requirements =
 
-* WordPress 6.5 or greater
+* WordPress 6.6 or greater
 * PHP 7.4 or greater
 * MySQL 5.6 or greater (or MariaDB equivalent)
-* WooCommerce 8.0 or greater
+* WooCommerce 9.0 or greater
 
 = Automatic installation =
 
@@ -108,8 +108,8 @@ Download the plugin and upload it to your server. The WordPress documentation co
 
 Make sure you are running:
 
-* WordPress 6.5 or newer
-* WooCommerce 8.0 or newer
+* WordPress 6.6 or newer
+* WooCommerce 9.0 or newer
 * PHP 7.4 or newer
 
 Also ensure:
@@ -150,33 +150,38 @@ Put your custom language files in one of these locations (**the first one is rec
 
 == Changelog ==
 
+= 2.2.1 - 2026-12-15 =
+* Security - General security hardening. All users should update
+* Security - Improved order privacy. Some customers may be asked to log in or confirm their email address
+* New - Payment instructions now appear inside the order confirmation, with a toggle to hide them
+* New - Failed payments now show a message and a link to pay again
+* Fix - Order details no longer appear twice on some pages
+* Fix - Improved compatibility with payment gateways, including PayPal, QR codes, and embedded forms
+* Fix - Thank You page links now keep payment gateway details and work without an order ID
+* Fix - Viewing an earlier order no longer empties the current cart
+* Update - Requires WordPress 6.6 and WooCommerce 9.0 or newer
+* Update - Tested up to WordPress 7.2 and WooCommerce 11.3.2
+* Update - Refreshed the translation template
+
 = 2.2.0 - 2026-07-07 =
-* New - Template selector for the Order Confirmation block: choose "Default", "WooCommerce Core" (inherits your theme's native WooCommerce styling), or "Hero + summary cards"
-* New - "Hero + summary cards" layout with a success banner, an editable "Thank you" heading, and at-a-glance order/date/total/payment cards
-* New - Nested blocks: add a custom message, buttons, upsells, or any blocks inside the Order Confirmation block
-* New - Show or hide each section (customer details, billing address, shipping address, order note, items, totals, payment method, downloads) from the editor sidebar
-* New - Optional product thumbnails and SKUs in the order items table
-* New - Downloads list for orders that contain downloadable products
-* New - Consolidated the block's color options into a single "Colors" panel that adapts to the selected layout
-* New - Order Confirmation Elementor widget: place the full order confirmation on any Elementor page, with the same layouts (Default, WooCommerce Core, Hero + summary cards), section toggles, colors, and product image/SKU options as the block; color changes preview live in the Elementor editor
-* Fix - Totals now reconcile with the grand total by including discounts, coupons, and fees (uses WooCommerce's own totals breakdown)
-* Fix - The customer's order note is now shown on the confirmation when one was provided at checkout
-* Fix - Prevented duplicate order details on block themes when the block is placed in a site template or template part
-* Fix - Hiding a section no longer shrinks the remaining columns; the visible columns stay equal width and fill the row
-* Fix - Order totals now display as a compact, right-aligned summary instead of a wide box with empty space
-* Fix - The payment box text color now sets the "Payment Method:" label, and the border color no longer affects it
-* Fix - Theme palette colors (which many themes store as CSS variables) now apply on the front end, not only in the editor
-* Fix - WooCommerce Core layout: product images now appear when enabled, and the borders themes add around the address blocks are removed
-* Fix - WooCommerce Core layout: order details table cells keep even left and right padding, so content no longer sits flush against the cell edge on themes that strip the left padding of checkout tables
-* Fix - Hero layout: added spacing above the customer details and address section
-* Tweak - The block no longer forces its default colors inline, so your theme's styling shows through until you override a color
-* Dev - Unified order resolution and validation across the block and legacy output into a single, timing-safe helper that requires a matching order key
-* Dev - Split the block's data-gathering into a dedicated presenter, exposed via a new `wccty_order_confirmation_data` filter for customizing the data shown
-* Dev - Extracted the order confirmation output into a shared renderer so the Order Confirmation block and the new Elementor widget render from a single code path; the widget is detected like the block to avoid duplicating the legacy Thank You output
-* Dev - Internal cleanup: removed the unused i18n class and documented the legacy `$page_id` property as a read-only, backwards-compatibility snapshot
-* Dev - Block stylesheets are versioned by file modification time, so CSS updates always apply (no stale cached styles)
-* Update - Tested up to WordPress 7.0
-* Update - WooCommerce tested up to 10.9.3
+* New - Order Confirmation widget for Elementor
+* New - Choose from three layouts: Default, WooCommerce Core, or Hero + summary cards
+* New - Add your own blocks inside the Order Confirmation block
+* New - Show or hide each section of the order confirmation
+* New - Optional product images and SKUs
+* New - Downloads list for orders with downloadable products
+* New - All block colors are now in one panel
+* Fix - Order totals now include discounts, coupons, and fees
+* Fix - Customer order notes are now shown
+* Fix - Order details no longer appear twice on some block themes
+* Fix - Theme colors now apply on the front end
+* Fix - Various layout and spacing improvements
+* Tweak - The block now uses your theme's styling by default
+* Tweak - Renamed the settings section to "Order Confirmation"
+* Dev - Added the `wccty_order_confirmation_data` filter
+* Dev - Code cleanup and shared rendering for the block and widget
+* Update - Tested up to WordPress 7.0 and WooCommerce 10.9.3
+* Update - Refreshed translations
 
 = 2.1.0 - 2026-03-24 =
 * New - WC Version compatibility

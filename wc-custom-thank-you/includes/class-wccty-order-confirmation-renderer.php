@@ -51,16 +51,17 @@ final class WCCTY_Order_Confirmation_Renderer {
 	 * @var array<string,bool>
 	 */
 	const VISIBILITY_DEFAULTS = array(
-		'showCustomerDetails' => true,
-		'showBillingAddress'  => true,
-		'showShippingAddress' => true,
-		'showOrderNote'       => true,
-		'showOrderItems'      => true,
-		'showOrderTotals'     => true,
-		'showPaymentMethod'   => true,
-		'showDownloads'       => true,
-		'showProductImages'   => true,
-		'showSku'             => false,
+		'showCustomerDetails'     => true,
+		'showBillingAddress'      => true,
+		'showShippingAddress'     => true,
+		'showOrderNote'           => true,
+		'showOrderItems'          => true,
+		'showOrderTotals'         => true,
+		'showPaymentMethod'       => true,
+		'showPaymentInstructions' => true,
+		'showDownloads'           => true,
+		'showProductImages'       => true,
+		'showSku'                 => false,
 	);
 
 	/**
@@ -88,12 +89,50 @@ final class WCCTY_Order_Confirmation_Renderer {
 	private static $has_rendered_order = false;
 
 	/**
+	 * Whether the [wc_custom_thankyou] shortcode has output the confirmation on this request.
+	 *
+	 * @var bool
+	 */
+	private static $shortcode_rendered = false;
+
+	/**
+	 * Record that the shortcode has output the confirmation and run the thank-you hooks.
+	 *
+	 * @return void
+	 */
+	public static function mark_shortcode_rendered() {
+		self::$shortcode_rendered = true;
+	}
+
+	/**
+	 * Whether the shortcode has output the confirmation on this request.
+	 *
+	 * @return bool
+	 */
+	public static function has_rendered_shortcode() {
+		return self::$shortcode_rendered;
+	}
+
+	/**
 	 * Whether a real order confirmation has been rendered on this request.
 	 *
 	 * @return bool
 	 */
 	public static function has_rendered_order() {
 		return self::$has_rendered_order;
+	}
+
+	/**
+	 * Whether page content is being rendered for something other than display.
+	 *
+	 * SEO plugins render it in the document head to build a description, for example.
+	 * The confirmation must stay out of that: it holds customer details, and its notices
+	 * and thank-you hooks run only once, so the visible page would miss them.
+	 *
+	 * @return bool
+	 */
+	public static function is_background_render() {
+		return doing_action( 'wp_head' ) || doing_filter( 'get_the_excerpt' );
 	}
 
 	/**
@@ -225,6 +264,16 @@ final class WCCTY_Order_Confirmation_Renderer {
 		$attributes    = is_array( $attributes ) ? $attributes : array();
 		$inner_content = (string) $inner_content;
 
+		if ( ! $is_preview && self::is_background_render() ) {
+			return '';
+		}
+
+		// A shortcode earlier on the page already showed the order, or the form asking the
+		// visitor to identify themselves, so only the merchant's nested content is missing.
+		if ( ! $is_preview && self::$shortcode_rendered ) {
+			return self::render_nested_content_only( $inner_content, $wrapper_attributes );
+		}
+
 		// Check if WooCommerce is active.
 		if ( ! class_exists( 'WooCommerce' ) ) {
 			return self::render_message(
@@ -254,21 +303,138 @@ final class WCCTY_Order_Confirmation_Renderer {
 				);
 			}
 
+			$verification = class_exists( 'WCCTY_Order_Resolver' ) ? WCCTY_Order_Resolver::get_verification_markup() : '';
+
+			if ( '' !== $verification ) {
+				// Counts as the confirmation, so the form is not appended a second time.
+				self::$has_rendered_order = true;
+
+				return '<div ' . wp_kses_data( $wrapper_attributes ) . '>' . $verification . '</div>';
+			}
+
 			return self::render_message(
 				$wrapper_attributes,
 				__( 'No order found. Please complete a purchase to view order details.', 'wc-custom-thank-you' )
 			);
 		}
 
-		$html = self::render_order( $attributes, $inner_content, $wrapper_attributes, $order );
-
 		// Signal real (non-preview) confirmation output so the frontend can avoid
-		// duplicating the legacy WooCommerce thank-you template.
+		// duplicating the legacy WooCommerce thank-you template. Set before rendering,
+		// because a shortcode in the hero heading can ask while the template runs.
 		if ( ! $is_preview ) {
 			self::$has_rendered_order = true;
 		}
 
-		return $html;
+		return self::render_order( $attributes, $inner_content, $wrapper_attributes, $order, $is_preview );
+	}
+
+	/**
+	 * Run WooCommerce's `woocommerce_before_thankyou` hook, once per request.
+	 *
+	 * WooCommerce fires it from checkout/thankyou.php, which this output replaces. Gateways
+	 * use it to bring the order up to date, so it must run before the order is read.
+	 *
+	 * @param WC_Order $order Resolved order.
+	 * @return string Output of the hooked callbacks.
+	 */
+	private static function run_before_thankyou( $order ) {
+		// Also covers WooCommerce's own template, which the shortcode and automatic output use.
+		if ( did_action( 'woocommerce_before_thankyou' ) ) {
+			return '';
+		}
+
+		ob_start();
+
+		/** This action is documented in woocommerce/templates/checkout/thankyou.php. */
+		do_action( 'woocommerce_before_thankyou', $order->get_id() );
+
+		return WCCTY_Shortcode_Guard::neutralize( trim( (string) ob_get_clean() ) );
+	}
+
+	/**
+	 * The payment gateway's own thank-you output for this order, captured for the templates.
+	 *
+	 * WooCommerce's order-received surfaces fire `woocommerce_thankyou_{gateway}` and print
+	 * whatever the gateway hooked onto it — bank details, a payment reference, a QR code. An
+	 * on-hold order is not paid yet, so for offline gateways this is the most important thing
+	 * on the page; the templates place it inside the confirmation layout rather than leaving
+	 * it to be appended after the page content.
+	 *
+	 * The output is trusted exactly the way core treats it on the thank-you page and in the
+	 * Order Confirmation block: markup from server-side callbacks plugins registered, not user
+	 * input. It is not passed through kses, which would strip `data:` image URIs (inline QR
+	 * codes) and any scripts a gateway legitimately adds.
+	 *
+	 * The hook always fires, once per request, even when the merchant hides the section:
+	 * gateways also use it to confirm payments. WooCommerce's PayPal gateway does, for example.
+	 *
+	 * Take-once semantics: the first placement that shows the output consumes it, so a page with
+	 * two confirmation placements (block and widget, say) prints the instructions once.
+	 *
+	 * @param WC_Order $order      Resolved order.
+	 * @param bool     $is_preview Editor preview renders a placeholder and fire no hooks.
+	 * @param bool     $show       Whether this placement shows the section.
+	 * @return string
+	 */
+	private static function take_payment_instructions( $order, $is_preview, $show ) {
+		if ( $is_preview ) {
+			return ! $show ? '' : '<p class="wccty-payment-instructions__placeholder">' . esc_html__(
+				'Payment instructions from the customer’s payment method — bank details, a payment reference, or a QR code — appear here while the order awaits payment.',
+				'wc-custom-thank-you'
+			) . '</p>';
+		}
+
+		static $output = null;
+
+		if ( null === $output ) {
+			$output         = '';
+			$payment_method = (string) $order->get_payment_method();
+
+			if ( '' !== $payment_method ) {
+				ob_start();
+
+				/** This action is documented in woocommerce/templates/checkout/thankyou.php. */
+				do_action( 'woocommerce_thankyou_' . $payment_method, $order->get_id() );
+
+				$output = trim( (string) ob_get_clean() );
+			}
+		}
+
+		if ( ! $show ) {
+			return '';
+		}
+
+		$instructions = $output;
+		$output       = '';
+
+		return $instructions;
+	}
+
+	/**
+	 * Render just the merchant's nested content, when the order is already on the page.
+	 *
+	 * That content usually thanks the customer, so it is left out unless there is an order
+	 * to show and its payment has not failed.
+	 *
+	 * @param string $inner_content      Pre-rendered nested content; may be empty.
+	 * @param string $wrapper_attributes HTML attribute string for the outer element.
+	 * @return string
+	 */
+	private static function render_nested_content_only( $inner_content, $wrapper_attributes ) {
+		if ( '' === trim( $inner_content ) ) {
+			return '';
+		}
+
+		$order = WCCTY_Order_Resolver::get_order_from_request();
+
+		// Read it again: the hooks the shortcode ran may have changed the status.
+		$order = $order ? wc_get_order( $order->get_id() ) : false;
+
+		if ( ! $order instanceof WC_Order || $order->has_status( 'failed' ) ) {
+			return '';
+		}
+
+		return '<div ' . wp_kses_data( $wrapper_attributes ) . '><div class="wccty-custom-content">' . $inner_content . '</div></div>';
 	}
 
 	/**
@@ -297,14 +463,36 @@ final class WCCTY_Order_Confirmation_Renderer {
 	 * @param string   $inner_content      Pre-rendered custom content; may be empty.
 	 * @param string   $wrapper_attributes HTML attribute string for the outer element.
 	 * @param WC_Order $order              Resolved order.
+	 * @param bool     $is_preview         Whether this is an editor preview render.
 	 * @return string
 	 */
-	private static function render_order( $attributes, $inner_content, $wrapper_attributes, $order ) {
+	private static function render_order( $attributes, $inner_content, $wrapper_attributes, $order, $is_preview = false ) {
 		// Template partials read these $wccty_* variables from the local scope.
 		$wccty_attributes    = $attributes;
 		$wccty_inner_content = $inner_content;
 		$wccty_template      = self::get_template( $attributes );
 		$wccty_order         = $order;
+
+		// Section visibility. block.json / the widget controls supply the same defaults.
+		$wccty_show = self::get_visibility( $attributes );
+
+		// Same order as WooCommerce: this hook runs before the gateway's own.
+		$wccty_before_thankyou = $is_preview ? '' : self::run_before_thankyou( $order );
+
+		// Gateway payment instructions, rendered inside the layout by each template.
+		$wccty_payment_instructions = self::take_payment_instructions( $order, $is_preview, $wccty_show['showPaymentInstructions'] );
+
+		// The hooks may have updated the order or confirmed its payment, so read the order again.
+		if ( ! $is_preview ) {
+			$wccty_current_order = wc_get_order( $order->get_id() );
+
+			if ( $wccty_current_order instanceof WC_Order ) {
+				$wccty_order = $wccty_current_order;
+			}
+		}
+
+		// The editor preview uses a real order, but should show the normal layout.
+		$wccty_is_failed = ! $is_preview && $wccty_order->has_status( 'failed' );
 
 		/*
 		 * Assemble the display data. Gathering lives in WCCTY_Order_Presenter (and is
@@ -319,8 +507,7 @@ final class WCCTY_Order_Confirmation_Renderer {
 		$wccty_order_totals     = $wccty_data['totals'];
 		$wccty_downloads        = isset( $wccty_data['downloads'] ) && is_array( $wccty_data['downloads'] ) ? $wccty_data['downloads'] : array();
 
-		// Section visibility. block.json / the widget controls supply the same defaults.
-		$wccty_show           = self::get_visibility( $attributes );
+		// Derived section visibility.
 		$wccty_show_addresses = $wccty_show['showBillingAddress'] || $wccty_show['showShippingAddress'];
 		$wccty_show_details   = $wccty_show['showCustomerDetails'] || $wccty_show_addresses;
 
@@ -356,10 +543,26 @@ final class WCCTY_Order_Confirmation_Renderer {
 				: '';
 		}
 
+		// Guard the whole template, not single fields, so every order-derived value and any
+		// gateway output is covered. Inner content stays outside: it is merchant-authored,
+		// and shortcodes in it are expected to run.
+		$wccty_confirmation = '';
+		if ( $wccty_template_file && is_readable( $wccty_template_file ) ) {
+			ob_start();
+
+			if ( $wccty_is_failed ) {
+				require WC_CUSTOM_THANKYOU_PATH . 'includes/templates/payment-failed.php';
+			}
+
+			require $wccty_template_file;
+			$wccty_confirmation = WCCTY_Shortcode_Guard::neutralize( (string) ob_get_clean() );
+		}
+
 		ob_start();
 		?>
 		<div <?php echo wp_kses_data( $wrapper_attributes ); ?>>
-			<?php if ( '' !== trim( $wccty_inner_content ) ) : ?>
+			<?php // The merchant's nested content thanks the customer for the order, so it is left out when the payment failed. ?>
+			<?php if ( ! $wccty_is_failed && '' !== trim( $wccty_inner_content ) ) : ?>
 				<?php
 				/*
 				 * Merchant-authored nested blocks (headings, buttons, upsells, patterns, etc.).
@@ -371,11 +574,9 @@ final class WCCTY_Order_Confirmation_Renderer {
 				</div>
 			<?php endif; ?>
 
-			<?php
-			if ( $wccty_template_file && is_readable( $wccty_template_file ) ) {
-				require $wccty_template_file;
-			}
-			?>
+			<?php echo $wccty_before_thankyou; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hook output, printed as WooCommerce prints it. ?>
+
+			<?php echo $wccty_confirmation; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template partials escape their own output. ?>
 		</div>
 		<?php
 		return (string) ob_get_clean();

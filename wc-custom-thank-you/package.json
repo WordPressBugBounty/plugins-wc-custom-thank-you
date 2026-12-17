@@ -1,6 +1,6 @@
 {
     "name": "block-wc-custom-thank-you",
-    "version": "2.2.0",
+    "version": "2.2.1",
     "description": "Display complete WooCommerce order details including items, totals, and customer information.",
     "author": "wccty block authoring tool",
     "license": "GPL-2.0-or-later",
